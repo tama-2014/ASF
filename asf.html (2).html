@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ASF School Management System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {font-family: Arial; background:#f2f2f2; padding:20px;}
+    .box {background:white; padding:20px; border-radius:10px; max-width:600px; margin:auto; box-shadow:0 0 10px #ccc;}
+    input, select, button {width:100%; padding:10px; margin:8px 0; border:1px solid #ddd; border-radius:5px;}
+    button {background:#2c7be5; color:white; border:none; cursor:pointer;}
+    button:hover {background:#1a5bb8;}
+    .tab {border-top:2px solid #2c7be5; padding-top:15px;}
+    .menu button {width:49%; margin:0.5%;}
+  </style>
+</head>
+<body>
+
+<!-- LOGIN FORM -->
+<div id="loginForm" class="box">
+  <h2>ASF School Login</h2>
+  <input type="text" id="username" placeholder="Username">
+  <input type="password" id="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+  <p style="font-size:12px; color:gray;">Default: admin / asf2026</p>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="box" style="display:none;">
+  <h2>ASF School Management System</h2>
+  <p>Welcome <b><span id="userRole"></span></b></p>
+  
+  <div class="menu">
+    <button onclick="showTab('students')">Students</button>
+    <button onclick="showTab('attendance')">Attendance</button>
+    <button onclick="showTab('results')">Results</button>
+    <button onclick="showTab('fees')">Fees</button>
+  </div>
+
+  <!-- 1. STUDENTS -->
+  <div id="students" class="tab" style="display:none;">
+    <h3>Add Student</h3>
+    <input id="sid" placeholder="Student ID">
+    <input id="sname" placeholder="Full Name">
+    <input id="sclass" placeholder="Class e.g Form 2A">
+    <input id="sphone" placeholder="Parent Phone">
+    <input id="saddr" placeholder="Address">
+    <button onclick="addStudent()">Save Student</button>
+  </div>
+
+  <!-- 2. ATTENDANCE -->
+  <div id="attendance" class="tab" style="display:none;">
+    <h3>Mark Attendance</h3>
+    <input type="date" id="adate">
+    <input id="aid" placeholder="Student ID">
+    <input id="aname" placeholder="Student Name">
+    <select id="astatus">
+      <option value="Present">Present</option>
+      <option value="Absent">Absent</option>
+    </select>
+    <button onclick="markAttendance()">Save Attendance</button>
+  </div>
+
+  <!-- 3. RESULTS -->
+  <div id="results" class="tab" style="display:none;">
+    <h3>Add Result</h3>
+    <input id="rterm" placeholder="Term e.g Term 1 2026">
+    <input id="rid" placeholder="Student ID">
+    <input id="rname" placeholder="Student Name">
+    <input id="rsubject" placeholder="Subject">
+    <input id="rscore" type="number" placeholder="Score 0-100">
+    <button onclick="addResult()">Save Result</button>
+  </div>
+
+  <!-- 4. FEES -->
+  <div id="fees" class="tab" style="display:none;">
+    <h3>Record Fees</h3>
+    <input id="fid" placeholder="Student ID">
+    <input id="fname" placeholder="Student Name">
+    <input id="fterm" placeholder="Term">
+    <input id="fpaid" type="number" placeholder="Amount Paid">
+    <input id="fbalance" type="number" placeholder="Balance">
+    <input type="date" id="fdate">
+    <button onclick="addFee()">Save Payment</button>
+  </div>
+</div>
+
+<script>
+// 1. IMPORTANT: PASTE YOUR GOOGLE SCRIPT URL HERE
+const SCRIPT_URL = "https://script.google.com/macros/s/YOUR_SCRIPT_ID_HERE/exec";
+
+// 2. SHOW TABS
+function showTab(tabName) {
+  document.querySelectorAll('.tab').forEach(t => t.style.display = 'none');
+  document.getElementById(tabName).style.display = 'block';
+}
+
+// 3. LOGIN FUNCTION
+function login() {
+  const user = document.getElementById("username").value;
+  const pass = document.getElementById("password").value;
+  
+  fetch(SCRIPT_URL, {
+    method: "POST",
+    body: JSON.stringify({action:"login", username:user, password:pass})
+  })
+  .then(res => res.json())
+  .then(data => {
+    if(data.status == "success"){
+      document.getElementById("loginForm").style.display = "none";
+      document.getElementById("dashboard").style.display = "block";
+      document.getElementById("userRole").innerText = data.role;
+    } else {
+      alert("Invalid Username or Password");
+    }
+  }).catch(err => alert("Error connecting to server"));
+}
+
+// 4. SAVE FUNCTIONS FOR ALL 4 MODULES
+function addStudent() { 
+  sendData("addStudent", {
+    id:sid.value, name:sname.value, class:sclass.value, phone:sphone.value, address:saddr.value
+  }) 
+}
+function markAttendance() { 
+  sendData("markAttendance", {
+    date:adate.value, id:aid.value, name:aname.value, status:astatus.value
+  }) 
+}
+function addResult() { 
+  sendData("addResult", {
+    term:rterm.value, id:rid.value, name:rname.value, subject:rsubject.value, score:rscore.value
+  }) 
+}
+function addFee() { 
+  sendData("addFee", {
+    id:fid.value, name:fname.value, term:fterm.value, paid:fpaid.value, balance:fbalance.value, date:fdate.value
+  }) 
+}
+
+function sendData(action, data) {
+  data.action = action;
+  fetch(SCRIPT_URL, {method:"POST", body:JSON.stringify(data)})
+  .then(res => res.json())
+  .then(d => {
+    if(d.status == "success") alert("Saved Successfully!");
+    else alert("Error saving");
+  }).catch(err => alert("Connection Error"));
+}
+</script>
+
+</body>
+</html>
